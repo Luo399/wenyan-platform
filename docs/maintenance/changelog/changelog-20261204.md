@@ -107,3 +107,21 @@
 
 - 仅文档：`docs/maintenance/changelog/changelog-20261204.md`（本节）、`tasks/nightly-tasks.md`（依赖 PR 二次复核记录）。
 - 未改动 `src/**`、`backend/**`、`.github/workflows/**`；不命中部署 workflow 的 `paths`，推送 `feature-1` 不会触发测试环境部署。
+
+## 七、生产分支差异核查（22:25）
+
+### 7.1 事实
+
+- `origin/main` = `104b0a9`（2026-11-21，PR #295）。
+- 五项任务的主提交均在 main：`e6e1cc6 / d68986c / dd3ace8 / 686aef0 / 27dc6c7`，`git merge-base --is-ancestor` 逐个返回 0。
+- 两个后续提交不在 main：`dcf8738`（R141「继续」按钮跳转挂死兜底方向修复）、`8f5c9d1`（R105 完成情况适配层与页面测试）。
+
+### 7.2 影响
+
+- 生产 `src/composables/useNavigation.ts` 的 `stuckTimer` 内仍为 `if (isAlreadyAt(path))`（`git show origin/main:src/composables/useNavigation.ts` 第 253 行），而 `feature-1` 同处已改为 `if (!isAlreadyAt(path))`（第 257 行）。因此生产仍存在两种旧行为：①路由 push 挂死时兜底永不触发，用户被困在当前页反复点击；②push 已生效但 Promise 晚于阈值收尾时多做一次整页跳转，丢掉答题进度等 SPA 状态。
+- 生产 `TeacherCompletionView.vue` 为 `27dc6c7` 的框架版；`8f5c9d1` 新增的 `src/adapters/completionAdapter.ts` 与页面测试未上线。任务 5 的验收只要求「基本框架 + 前端页面」，因此不构成功能阻塞。
+
+### 7.3 处置
+
+- 本轮不创建、不合并 `feature-1 → main` 的 PR，不推送 `main`；生产修复需按规则走人工审批发布流程。
+- 已在 `tasks/nightly-tasks.md` 新增未完成项 `prod-missing-nav-fallback-fix`，等待人工决定是否发布。

@@ -625,6 +625,13 @@
 
 ---
 
+## [ ] 生产缺少 R141「继续」按钮兜底修复（仅在 feature-1） (prod-missing-nav-fallback-fix)
+
+- 事实（2026-12-04 22:25 核查）：`dcf8738` 已合入 `feature-1`（合并 `2cb0b23`），但 `git merge-base --is-ancestor dcf8738 origin/main` 返回 1；`git show origin/main:src/composables/useNavigation.ts` 第 253 行仍是 `if (isAlreadyAt(path))`，`feature-1` 同处为 `if (!isAlreadyAt(path))`（第 257 行）。
+- 影响：生产环境「继续」按钮在路由 push 挂死时兜底永不触发；push 已成功但 Promise 晚于阈值收尾时会多一次整页跳转，丢掉 SPA 答题状态。R101 的延迟优化主提交 `e6e1cc6` 已在 main，但兜底方向修复未上线。
+- 关联但非阻塞：`8f5c9d1`（R105 完成情况适配层 `src/adapters/completionAdapter.ts` 与页面测试）同样未进入 main；其前置框架 `27dc6c7` 已在生产，任务 5 只要求框架 + 页面，不构成功能阻塞。
+- 处置：本轮不创建、不合并 `feature-1 → main` 的 PR，不推送 `main`（环境隔离 + 发布需人工审批）。是否发起发布 PR 由人工决定。
+
 ## [x] main 窗口发布：第六批 + 第七批上生产（PR #252 / #253） (main-release-20261029-evening)
 
 - 目标：执行用户「合并main」——把 `feature-1`@`1b62516`（第六批覆盖率门禁与 23 号位卡片、第七批 70 项审查修复、
