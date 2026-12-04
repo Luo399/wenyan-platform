@@ -1,0 +1,70 @@
+# 变更记录 changelog-20261204
+
+> 记录时间：2026-12-04
+> 实施人：Trae 夜间开发代理
+> 集成分支：feature-1（远端 https://github.com/Luo399/wenyan-platform.git）
+> 说明：本批次为夜间台账复核批次。`tasks/nightly-tasks.md` 中五项主任务及其子功能均已勾选完成，
+> 本轮按「未完成条目优先」的口径只处理仍开放的 4 条：重取远端真实状态、更正过时结论、补今日复核记录。
+> 未启动本地前端/后端服务、未部署、未 SSH 云服务器、未读取或修改真实 `.env`、未创建 `feature-1 → main` 的 PR。
+
+## 一、五项夜间任务复核结论
+
+| 编号 | 任务 | 开发分支 | 提交 | 分支 CI | 合并结果 | 是否已在 main |
+|-----|------|---------|------|--------|---------|--------------|
+| R101 | 「继续」按钮跨浏览器延迟优化（<0.5s） | `trae/agent-101-nav-latency` + `trae/agent-107-nav-fallback-fix` | `e6e1cc6` + `dcf8738` | success（`36794305111`） | 已合并（`a2a2764` / `2cb0b23`） | 是（`e6e1cc6` 为 `origin/main` 祖先） |
+| R102 | 测试账密 `99999999` 学生登录失败修复 | `trae/agent-102-student-login-fix` | `d68986c` | success（`36802079473`） | 已合并（`c108f03`） | 是 |
+| R103 | 管理员教师/学生账密增删查改 | `trae/agent-103-admin-accounts` | `dd3ace8` | success（`36803145403`） | 已合并（`176dc7d`） | 是 |
+| R104 | 教师删除本班学生账号 | `trae/agent-104-teacher-student-crud` | `686aef0` | success（`36803332473`） | 已合并（`a7b7dba`） | 是 |
+| R105 | 教师查看学生完成情况（框架 + 页面） | `trae/agent-105-teacher-completion` + `trae/agent-108-progress-view-base` | `27dc6c7` + `8f5c9d1` | success（`36803519753`） | 已合并（`c510f9a` / `62244ad`） | 是 |
+
+复核方式：`gh run list --branch <分支>` 取每个分支最近一次 `CI Checks` 结论；
+`git merge-base --is-ancestor <提交> origin/main` 逐条确认是否已进入生产分支。
+
+## 二、本批变更明细
+
+### R113 台账更正与今日复核
+
+| 字段 | 内容 |
+|-----|------|
+| 变更编号 | R113 |
+| 变更类型 | docs |
+| 变更描述 | ①把 `decouple-round-8-not-released` 由未完成改为已完成：11-22 的记录依据陈旧引用，经 `git fetch`（SSH-over-443）校准后，远端 `main` 为 `104b0a9`（2026-11-21，PR #295），第八批五个解耦提交 `db8f637 / fcfc3df / 1306a74 / deb4d59 / 2de6881` 均已是 `origin/main` 祖先；②`dependabot-triage` 按当前 18 条开放 PR 重取检查状态并记录变化（`#293` 已关闭，新增 `#296/#298/#299`）；③`prod-missing-optional-keys`、`prod-pm2-node-version-unverified` 补 2026-12-04 仍阻塞记录；④并入此前未推送的 2026-11-22 复核记录（含 `release-freshness` 父功能补勾） |
+| 变更时间 | 2026-12-04 |
+| 影响范围 | `tasks/nightly-tasks.md`、`docs/maintenance/changelog/changelog-20261204.md`（新增） |
+| 测试状态 | 不涉及（文档）；同批本地静态检查结果见第四节 |
+| 上线状态 | 纯文档，随 `feature-1` 集成，不触发部署 workflow（`paths` 过滤不含 `docs/**`、`tasks/**`） |
+
+## 三、分支与合并路径
+
+| 分支 | 说明 |
+|-----|------|
+| `trae/agent-113-nightly-ledger` | 从 `feature-1`@`df22246` 拉出，仅含台账与本变更记录；`--no-ff` 合并回 `feature-1` |
+| `feature-1`（同步） | 推送前若远端已前进，先合并 `origin/feature-1` 再推送 |
+| `main` | 本轮不推送、不合并；上线仍走人工审批 PR |
+
+推送通道：本机 `github.com:443` 直连被阻断，全部 push / fetch 走
+`git -c url."ssh://git@ssh.github.com:443/".insteadOf="https://github.com/"`；
+远端查询与 CI 轮询走 `gh`。
+
+## 四、本地静态检查与 Actions 结果
+
+- 前端应用类型检查：`npx vue-tsc --build tsconfig.app.json` → 0 错误。
+- 前端全量类型检查：`npm run type-check` 在本机于
+  `playwright.config.ts(1,39): Cannot find module '@playwright/test'` 失败——本机 `node_modules` 未随 `package.json` 同步，
+  属环境问题（2026-11-21 已记录同一现象），不是代码问题；CI 的 `quality-check` 为 success。
+- Lint：`npm run lint:ci`（`oxlint . && eslint . --cache`，不带 `--fix`）→ 0 warnings / 0 errors，327 个文件。
+- 后端定向测试：`backend` 下 `npx jest tests/student-login.test.js tests/admin-accounts.test.js tests/teacher-students.test.js tests/teacher-completion.test.js --runInBand`
+  → 4 suites / 48 tests 全部通过。
+- Actions（历史结论，供交叉核对）：五个任务分支 `CI Checks` 均 success；
+  `feature-1`@`df22246` 的 `CI Checks`（`45032642450`）与 `E2E Test (Playwright)`（`45032642408`）success。
+  该提交只改 `tests/**` 与 `ci-checks.yml`，未命中两个部署 workflow 的 `paths` 过滤，因此未触发部署（不是失败）。
+
+## 五、未完成与阻塞项
+
+- **Dependabot 18 条开放 PR**（`dependabot-triage`）：patch/minor 且全绿的 `#299/#298/#291/#288/#282/#279` 可作下轮候选，
+  仍须逐条拉分支跑全量 CI；major 不在夜间批次顺手合。是否收紧为 `ignore: major` 仍等人工确认，本轮未改 `dependabot.yml`。
+- **生产 `backend/.env` 缺 `DASHBOARD_PASSWORD` / `DEEPSEEK_API_KEY`**（`prod-missing-optional-keys`）：需人工在服务器追加并
+  `pm2 restart wenyan-backend --update-env`，或建同名 GitHub Secret；本轮无 SSH、不碰云端配置。
+- **生产 PM2 的 Node 大版本未验证**（`prod-pm2-node-version-unverified`）：需人工登录服务器执行 `pm2 describe` / `pm2 env`。
+- **`environment: production` 的 Required reviewers 未配置**：属 GitHub 设置侧，本轮未改动。
+- 本轮未创建 `feature-1 → main` 的 PR，未推送 `main`；如需要上线，请按规则单独发起 PR 并人工审批。
