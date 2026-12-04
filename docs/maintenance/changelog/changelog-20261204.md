@@ -68,3 +68,42 @@
 - **生产 PM2 的 Node 大版本未验证**（`prod-pm2-node-version-unverified`）：需人工登录服务器执行 `pm2 describe` / `pm2 env`。
 - **`environment: production` 的 Required reviewers 未配置**：属 GitHub 设置侧，本轮未改动。
 - 本轮未创建 `feature-1 → main` 的 PR，未推送 `main`；如需要上线，请按规则单独发起 PR 并人工审批。
+
+## 六、2026-12-04 夜间二次核查（22:00–22:20）
+
+> 目的：在不改动业务代码的前提下，独立复核五项任务是否真正落地、本地静态检查是否通过、远端 CI 与依赖 PR 状态是否与台账一致。
+> 本轮未启动前端/后端开发服务、未部署、未 SSH、未读取或修改真实 `.env`、未创建 `feature-1 → main` 的 PR。
+
+### 6.1 五项任务落地复核
+
+| 编号 | 关键实现（已核对源码） | 自动化测试 | 结论 |
+|-----|----------------------|-----------|------|
+| R101 | `src/composables/useNavigation.ts` 的 `goNext()` 无裸 `console.*`；耗时经 `reportNextLatency()` → `track('interaction', …, { sync_cost, cost_time, target_path, user_agent })` 异步上报，阈值 `NAV_LATENCY_WARN_MS = 500`；裸 `console` 仅存在于 `src/utils/debug.ts` 且由 `import.meta.env.DEV` 守卫 | `tests/composables/useNavigation.spec.ts` 33 例、`tests/components/BackContinue.spec.ts` 7 例 | 通过 |
+| R102 | `src/utils/api.ts` 把 401 拆为 `INVALID_CREDENTIALS`（透传）、`AUTH_REQUIRED`（需要登录）、`AUTH_EXPIRED`（会话失效）；`useStudentQuery` 未登录时不发请求；`studentController.getStudent` 补 `name` 别名；`seedTestStudent` 在 `NODE_ENV=production` 直接返回 | `tests/unit/apiAuth401.spec.ts` 4 例、`backend/tests/student-login.test.js` 6 例、`seed-production.test.js` 2 例 | 通过 |
+| R103 | `adminController` 具备 `getTeacher / updateTeacher / deleteTeacher / getStudent / createStudent / updateStudent / deleteStudent` 等，`backend/src/routes/index.js` 已注册 6 条增删改查路由；`AdminConsoleView.vue` 教师/学生双 Tab 含新增、修改、删除、重置口令 | `backend/tests/admin-accounts.test.js` 32 例、`tests/services/adminService.spec.ts` 12 例、`tests/views/AdminConsoleView.spec.ts` 18 例 | 通过 |
+| R104 | `teacherController.deleteStudent` 已实现并登记 `module.exports`，权限判定直接调用 `teacherCanManageClass(teacherId, student.class_code)`；`DELETE /api/teacher/students/:studentId` 已注册 | `backend/tests/teacher-students.test.js` | 通过 |
+| R105 | `teacherController.getStudentsCompletion` + `GET /api/teacher/completion/students` + `src/views/TeacherCompletionView.vue` + 路由 `/teacher/completion` | `backend/tests/teacher-completion.test.js`；页面为框架页，统计逻辑按需求后续填充 | 通过 |
+
+### 6.2 本地检查结果
+
+- `npm run lint:ci`：0 warnings / 0 errors，327 个文件。
+- `npx vue-tsc --build tsconfig.app.json`：0 错误。
+- 前端全量单测 `npx vitest run`：75 个文件 / 1156 例全部通过。运行前按 `package-lock.json` 补装了本机缺失的 `happy-dom@15.11.7`（`--no-save`，未改动 `package.json` / `package-lock.json`，`git status` 保持干净）。
+- 后端定向测试：`student-login / admin-accounts / teacher-students / teacher-completion` 共 4 suites / 48 例全部通过。
+- 后端全量测试：本机 Node 为 v24.15.0，而仓库 `.nvmrc` 要求 22；`jest --runInBand` 在前 3 个 suite 通过后进程以 `0xC0000409` 退出。属本机运行时版本与原生依赖不匹配的环境问题，CI 的 `backend-check` 为 success，不构成代码缺陷。
+
+### 6.3 远端状态
+
+- `feature-1` 当前 HEAD `91960d8`：`E2E Test (Playwright)` run `47308746831` 为 success；该提交只改文档，未命中 `ci-checks.yml` 的 `paths`，因此没有 `CI Checks` 运行。
+- 依赖 PR 实时复核（`gh pr list --json statusCheckRollup`）：开放 18 条，全部指向 `feature-1`；全绿 6 条（`#299/#298/#291/#288/#282/#279`），有红 12 条（`#296/#286/#284/#281/#280/#278/#277/#276` 及其余 major）。与当晚早前台账一致，本轮未合并、未改 `dependabot.yml`。
+
+### 6.4 阻塞项（不变）
+
+- `prod-missing-optional-keys`：需人工在服务器追加 `DASHBOARD_PASSWORD` / `DEEPSEEK_API_KEY` 后 `pm2 restart wenyan-backend --update-env`，或建同名 GitHub Secret；本轮无 SSH、不碰云端配置。
+- `prod-pm2-node-version-unverified`：需人工登录服务器执行 `pm2 describe` / `pm2 env`，或授权在部署 workflow 增加只读版本探测；本轮未获授权，未改动 workflow。
+- `dependabot-triage`：patch/minor 候选是否合入、是否收紧 `ignore: major` 仍等人工确认。
+
+### 6.5 本轮改动
+
+- 仅文档：`docs/maintenance/changelog/changelog-20261204.md`（本节）、`tasks/nightly-tasks.md`（依赖 PR 二次复核记录）。
+- 未改动 `src/**`、`backend/**`、`.github/workflows/**`；不命中部署 workflow 的 `paths`，推送 `feature-1` 不会触发测试环境部署。

@@ -621,6 +621,7 @@
   - 全绿（7/7）：`#299` figma-plugin vitest 5.0.5→5.1.2（minor）、`#298` @figma/plugin-typings 1.142→1.143（patch）、`#292` express-rate-limit 7.5.1→8.7.3（major）、`#291` supertest 7.3.1→7.3.2（patch）、`#289` sqlite3 5.1.7→6.0.1（major）、`#288` vue-tsc 3.3.1→3.3.14（patch）、`#287` express 4.22.2→5.3.0（major）、`#285` helmet 7.2.0→8.3.0（major）、`#282` vue 3.5.34→3.5.45（patch）、`#279` @vue/test-utils 2.4.11→2.6.0（minor）。
   - 有红（1 条失败）：`#296` actions/upload-artifact 4→7（本轮新增）、`#286` eslint-plugin-oxlint 1.60→1.90、`#284` pinia 3→4、`#281` jest 29→30、`#280` actions/checkout 4→7、`#278` docker/setup-buildx-action 3→4、`#277` gitleaks/gitleaks-action 2→3、`#276` docker/build-push-action 5→7。
   - 与 11-22 相比：`#293`（figma-plugin vitest minor）已关闭，新增 `#296/#298/#299`。结论不变：patch/minor 且全绿的 `#299/#298/#291/#288/#282/#279` 可作下轮候选，仍须逐条拉分支跑全量 CI；major（`#292/#289/#287/#285/#284/#281` 与四个 Actions）不在夜间批次顺手合。是否收紧为 `ignore: major` 仍等你确认，本轮不动策略文件。
+- 2026-12-04 夜间二次核查（22:10，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --json statusCheckRollup` 实时复核，18 条开放全部仍指向 `feature-1`，检查状态与上一段一致：全绿 `#299/#298/#291/#288/#282/#279`；有红 `#296/#286/#284/#281/#280/#278/#277/#276`；`#292/#289/#287/#285` 为 7/7 全绿但属 major。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认。
 
 ---
 
