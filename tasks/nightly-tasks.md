@@ -62,13 +62,14 @@
 
 ---
 
-## [ ] 发布新鲜度：浏览器不再跑旧构建 (release-freshness)
+## [x] 发布新鲜度：浏览器不再跑旧构建 (release-freshness)
 
 - 目标：让「同一份修复在不同浏览器上新旧不一」这件事可辨识、可自愈、可验证。事实基线与方案见 `docs/maintenance/release-freshness-plan.md`。
 - 关联文件：`vite.config.ts`、`env.d.ts`、`src/utils/buildStamp.ts`、`src/utils/chunkRecovery.ts`、`src/utils/buildVersion.ts`、`src/components/common/BuildStamp.vue`、`src/components/common/UpdatePrompt.vue`、`.github/workflows/deploy-frontend.yml`、`.github/workflows/deploy-frontend-test.yml`
 - 红线：发现新版本**只提示、不自动刷新**（学生答题中途不能被刷掉）；chunk 失败自愈必须带单次限制防死循环；不引入 Service Worker；`deploy-*.yml` 是 CI 盲区，改动的第一次执行就是真跑。
 - 分支 / commit / CI：父分支 `feature/release-freshness/main`（阶段 2 `7599a12` → 阶段 3 `490c06e` → 阶段 1 `7013e55` + 修红 `d452d16` → 阶段 4 `a4f0330` + 修红 `2b2edf0`，集成分支 `ca8c6c96`）；阶段 1–3 经 PR #192 并入 `feature-1`（`3c0a786`），阶段 4 随 PR #199 并入。`CI Checks` 只剩继承的 `ClassPicker.test.ts` 9 条红，本方案新增的 65 条用例（21 + 8 + 3 + 23 + 10）全绿；`Deploy Frontend to Test OSS` 用新缓存契约首跑成功，自检第 1 轮命中本次构建入口，`index.html` 里已带 `<meta name="build-id" content="4b44b2f">`。继承的 `ClassPicker.test.ts` 9 条红已由 PR #200 清掉（见下一父功能），`quality-check` 从此恢复「绿 = 真的没问题」。
 - 上线：PR #193 由人工于 2026-10-28 13:23 合入 `main`（`f4c2d18e`，取自 `feature-1` 的 `f34eeb76`），`Deploy Frontend to Aliyun OSS` 成功。生产 `https://www.classicalab.cn/` 的 `index.html` 带 `<meta name="build-id" content="f4c2d18">`、入口 `/assets/index-C3VehIAz.js`；`Cache-Control` 入口 `max-age=0`、hash 产物 `max-age=31536000`；入口 chunk 内含 `wenyan:new-version`、`wenyan:chunk-reload-failed`、`发现新版本`，`assets/ClassPicker-DXgI1AbN.js` 里过滤年级的逻辑已是独立函数 —— 阶段 2 的生产侧复验与阶段 3/4 的产物核对都通过。方案第 7 节遗留的「生产侧未验证」一项可以划掉。
+- 2026-11-22 夜间复核（只核对、不改代码）：五个实现文件与五个测试文件都在当前树上，用例数为 21（`chunkRecovery`）+ 8（`buildStamp`）+ 3（`BuildStamp.vue`）+ 23（`buildVersion`）+ 10（`UpdatePrompt.vue`）= 65，与上面记录一致；四个子功能均已勾选且代码已随 `feature-1` 上线。按「未完成条目」口径把父功能补勾，不再留悬空父项。
 
 ### [x] 构建号注入与页脚可见 (build-id-visibility)
 
@@ -188,7 +189,7 @@
 - 目标：完成管理员界面的教师/学生账密增删查改功能开发。
 - 关联文件：`src/views/AdminLoginView.vue`、`backend/src/controllers/adminController.js`、`studentController.js`、`teacherController.js`
 - 红线：管理端接口必须登录态 + 角色校验（admin）；提交答案走 `utils/api.ts` 的 `submitAnswers`。
-- 分支 / commit / CI：`trae/agent-103-admin-accounts` @ `dd3ace8`（`CI Checks` success）→ `--no-ff` 并入 `feature-1`（合并提交 `176dc7d`）。2026-11-21 复核：后端 32 例接口测试在，前端服务层补 12 例契约测试（本批 `tests/services/adminService.spec.ts`）。
+- 分支 / commit / CI：`trae/agent-103-admin-accounts` @ `dd3ace8`（`CI Checks` success）→ `--no-ff` 并入 `feature-1`（合并提交 `176dc7d`）。2026-11-21 复核：后端 32 例接口测试在，前端服务层补 12 例契约测试（本批 `tests/services/adminService.spec.ts`）。2026-11-22 补页面级组件测试 `tests/views/AdminConsoleView.spec.ts` 18 例（教师/学生 tab、增删改、重置口令、审批/驳回、加载失败），并把 `tests/**` 纳入 `ci-checks.yml` 的 push 路径，测试变更不再绕过门禁。
 
 ### [x] 管理员界面框架与路由 (admin-shell-routing)
 
@@ -612,6 +613,14 @@
   **#238（根 vitest 4 → 5）有 1 条红**。全绿不等于能合——major 的兼容性要按接口面看，不是看测试跑过。
 - 待你定：要不要给三个 npm 生态加 `ignore: update-types: ["version-update:semver-major"]` 只留 minor/patch + 安全更新；
   代价是「CVE 需要 major 才能修」时不会自动开 PR，得人工发起。
+- 2026-11-22 夜间复核（未合并任何一条，未改 `dependabot.yml`）：当前开放 16 条，全部指向 `feature-1`。
+  - 检查全绿：`#291` supertest patch、`#288` vue-tsc patch、`#282` vue patch、`#279` @vue/test-utils minor、`#293` figma-plugin vitest minor、`#292` express-rate-limit major、`#289` sqlite3 major、`#285` helmet major、`#287` express major。
+  - 有红：`#284` pinia 3→4（quality-check）、`#286` eslint-plugin-oxlint 1.60→1.90（quality-check）、`#281` jest 29→30（backend-check）、`#277` gitleaks-action 2→3、`#276` build-push-action 5→7、`#278` setup-buildx-action 3→4、`#280` actions/checkout 4→7（后四条均 quality-check 红）。
+  - 结论：patch/minor 且全绿的 `#291/#288/#282/#279/#293` 可作为下一轮候选，仍须逐条拉分支跑全量 CI；major（`#284/#292/#289/#285/#287/#281` 与四个 Actions）必须按接口面评估，不在夜间批次顺手合。是否把三个 npm 生态收紧为 `ignore: major` 仍等你确认，本轮不动策略文件。
+- 2026-12-04 夜间复核（未合并任何一条，未改 `dependabot.yml`）：用 `git fetch` + `gh pr list --json statusCheckRollup` 重取远端真实状态，当前开放 18 条，全部指向 `feature-1`。
+  - 全绿（7/7）：`#299` figma-plugin vitest 5.0.5→5.1.2（minor）、`#298` @figma/plugin-typings 1.142→1.143（patch）、`#292` express-rate-limit 7.5.1→8.7.3（major）、`#291` supertest 7.3.1→7.3.2（patch）、`#289` sqlite3 5.1.7→6.0.1（major）、`#288` vue-tsc 3.3.1→3.3.14（patch）、`#287` express 4.22.2→5.3.0（major）、`#285` helmet 7.2.0→8.3.0（major）、`#282` vue 3.5.34→3.5.45（patch）、`#279` @vue/test-utils 2.4.11→2.6.0（minor）。
+  - 有红（1 条失败）：`#296` actions/upload-artifact 4→7（本轮新增）、`#286` eslint-plugin-oxlint 1.60→1.90、`#284` pinia 3→4、`#281` jest 29→30、`#280` actions/checkout 4→7、`#278` docker/setup-buildx-action 3→4、`#277` gitleaks/gitleaks-action 2→3、`#276` docker/build-push-action 5→7。
+  - 与 11-22 相比：`#293`（figma-plugin vitest minor）已关闭，新增 `#296/#298/#299`。结论不变：patch/minor 且全绿的 `#299/#298/#291/#288/#282/#279` 可作下轮候选，仍须逐条拉分支跑全量 CI；major（`#292/#289/#287/#285/#284/#281` 与四个 Actions）不在夜间批次顺手合。是否收紧为 `ignore: major` 仍等你确认，本轮不动策略文件。
 
 ---
 
@@ -647,6 +656,8 @@
   `DEEPSEEK_API_KEY=<sk-...>`，然后 `pm2 restart wenyan-backend --update-env`；或建同名 GitHub Actions Secret
   让 `inject_if_missing` 在 `.env` 缺值时补。新版脚本保留旧值，写进去就不会再用一次就没。
 - 红线：`JWT_SECRET` 在生产**绝不自动生成**（静默换密钥会一次性作废全网 token）。本次发布没动它，存量 token 仍有效。
+- 2026-11-22 夜间复核：仍阻塞。按环境隔离要求本轮不 SSH、不读取/修改真实 `.env`、不碰 GitHub Secrets；需要你本人往生产 `backend/.env` 追加两把键后 `pm2 restart wenyan-backend --update-env`，或建同名 Secret 让部署脚本补值。
+- 2026-12-04 夜间复核：仍阻塞，状态未变。本轮同样不 SSH、不读取/修改真实 `.env`、不碰 GitHub Secrets，无法在不接触生产配置的前提下闭合。
 
 ## [x] 第八批：解耦轮，五个 PR 按子功能分别拉分支 (decouple-round-8)
 
@@ -684,9 +695,13 @@
 - 需要你确认（任一即可）：服务器上 `pm2 describe wenyan-backend | grep -i node`，或 `pm2 env <id> | grep NVM\|PATH`；
   或授权把版本探测加进部署 workflow 的日志（只读、不改状态）。
 - 若结果是 20：CI 与生产仍不一致，`.nvmrc` 只对齐了 CI 与构建镜像，需要再动生产运行时。
+- 2026-11-22 夜间复核：仍阻塞。核对生产 PM2 的 Node 版本必须登录服务器执行 `pm2 describe` / `pm2 env`，本轮环境隔离下无 SSH 权限，未做任何探测；`.nvmrc` 与 CI/构建镜像的对齐结论保持不变。
+- 2026-12-04 夜间复核：仍阻塞且状态未变。核对生产运行时版本必须 SSH 登录服务器，本轮环境隔离下无此权限，未做任何探测。
 
-## [ ] 第八批解耦成果只在 `feature-1`，未上生产 (decouple-round-8-not-released)
+## [x] 第八批解耦成果只在 `feature-1`，未上生产 (decouple-round-8-not-released)
 
 - `main` 仍是昨晚的 `8760894`；五个合并各自触发 CI Checks + Deploy Frontend to Test OSS 全绿（测试环境已生效）。
 - 要上生产需走 `feature-1 → main` 人工审批 PR；另外 `environment: production` 目前 `protection_rules: []`、
   `reviewers: null`，合 `main` 即自动上生产，是否补 Required reviewers 仍未定（见前一条台账）。
+- 2026-11-22 夜间复核：`main` 仍未包含第八批解耦提交；本轮按规则不创建、不合并 `feature-1 → main` 的 PR，也未推送 `main`。上线与否等你决定。
+- 2026-12-04 夜间复核（**更正上条**）：11-22 那条依据的是陈旧引用，结论不成立。经 SSH-over-443 `git fetch` 校准，远端 `main` 已是 `104b0a9`（2026-11-21，PR #295）；`db8f637 / fcfc3df / 1306a74 / deb4d59 / 2de6881` 五个解耦提交 `git merge-base --is-ancestor <sha> origin/main` 全部返回 0，即第八批已随 PR #294/#295 上生产。同一核对也确认五项夜间任务的代码提交（`e6e1cc6 / d68986c / dd3ace8 / 686aef0 / 27dc6c7`）均已在 `main` 中。
