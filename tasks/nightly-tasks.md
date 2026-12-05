@@ -622,6 +622,7 @@
   - 有红（1 条失败）：`#296` actions/upload-artifact 4→7（本轮新增）、`#286` eslint-plugin-oxlint 1.60→1.90、`#284` pinia 3→4、`#281` jest 29→30、`#280` actions/checkout 4→7、`#278` docker/setup-buildx-action 3→4、`#277` gitleaks/gitleaks-action 2→3、`#276` docker/build-push-action 5→7。
   - 与 11-22 相比：`#293`（figma-plugin vitest minor）已关闭，新增 `#296/#298/#299`。结论不变：patch/minor 且全绿的 `#299/#298/#291/#288/#282/#279` 可作下轮候选，仍须逐条拉分支跑全量 CI；major（`#292/#289/#287/#285/#284/#281` 与四个 Actions）不在夜间批次顺手合。是否收紧为 `ignore: major` 仍等你确认，本轮不动策略文件。
 - 2026-12-04 夜间二次核查（22:10，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --json statusCheckRollup` 实时复核，18 条开放全部仍指向 `feature-1`，检查状态与上一段一致：全绿 `#299/#298/#291/#288/#282/#279`；有红 `#296/#286/#284/#281/#280/#278/#277/#276`；`#292/#289/#287/#285` 为 7/7 全绿但属 major。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认。
+- 2026-12-05 夜间复核（22:05，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --json statusCheckRollup` 实时复核，开放仍 18 条、全部指向 `feature-1`，与 12-04 相比无新增、无关闭。全绿 10 条：`#299/#298/#291/#288/#282/#279`（patch/minor）与 `#292/#289/#287/#285`（major，7/7 全绿）；有红 8 条：`#296/#286/#284/#281/#280/#278/#277/#276`。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认。
 
 ---
 
@@ -631,6 +632,7 @@
 - 影响：生产环境「继续」按钮在路由 push 挂死时兜底永不触发；push 已成功但 Promise 晚于阈值收尾时会多一次整页跳转，丢掉 SPA 答题状态。R101 的延迟优化主提交 `e6e1cc6` 已在 main，但兜底方向修复未上线。
 - 关联但非阻塞：`8f5c9d1`（R105 完成情况适配层 `src/adapters/completionAdapter.ts` 与页面测试）同样未进入 main；其前置框架 `27dc6c7` 已在生产，任务 5 只要求框架 + 页面，不构成功能阻塞。
 - 处置：本轮不创建、不合并 `feature-1 → main` 的 PR，不推送 `main`（环境隔离 + 发布需人工审批）。是否发起发布 PR 由人工决定。
+- 2026-12-05 夜间复核（22:06）：`origin/feature-1`=`2893e4f`、`origin/main`=`104b0a9`；`git merge-base --is-ancestor dcf8738 origin/feature-1` 返回 0，对 `origin/main` 返回 1。`git show origin/main:src/composables/useNavigation.ts` 的 `stuckTimer` 内仍是第 253 行 `if (isAlreadyAt(path))`，`feature-1` 同处已修正。`origin/feature-1` 领先 `origin/main` 20 个提交，发布 PR 会一次性带上整批改动，属人工发布决策；本轮仍不创建、不合并 `feature-1 → main` 的 PR。生产首页实测 `<meta name="build-id" content="c5b93a3">`，对应 `origin/main` 的 PR #294 合并提交。
 
 ## [x] main 窗口发布：第六批 + 第七批上生产（PR #252 / #253） (main-release-20261029-evening)
 
@@ -666,6 +668,7 @@
 - 红线：`JWT_SECRET` 在生产**绝不自动生成**（静默换密钥会一次性作废全网 token）。本次发布没动它，存量 token 仍有效。
 - 2026-11-22 夜间复核：仍阻塞。按环境隔离要求本轮不 SSH、不读取/修改真实 `.env`、不碰 GitHub Secrets；需要你本人往生产 `backend/.env` 追加两把键后 `pm2 restart wenyan-backend --update-env`，或建同名 Secret 让部署脚本补值。
 - 2026-12-04 夜间复核：仍阻塞，状态未变。本轮同样不 SSH、不读取/修改真实 `.env`、不碰 GitHub Secrets，无法在不接触生产配置的前提下闭合。
+- 2026-12-05 夜间只读复核（22:07）：`GET https://api.classicalab.cn/api/home/dashboard` 仍为 HTTP 503，响应体 `{"success":false,"error":"DASHBOARD_AUTH_NOT_CONFIGURED","message":"看板访问密码未配置，请联系管理员"}`；`https://test.classicalab.cn/` 返回 200。仍阻塞，需人工往生产 `backend/.env` 追加两把键后 `pm2 restart wenyan-backend --update-env`，或建同名 GitHub Secret；本轮无 SSH、不读取/修改真实 `.env`。
 
 ## [x] 第八批：解耦轮，五个 PR 按子功能分别拉分支 (decouple-round-8)
 
@@ -705,6 +708,7 @@
 - 若结果是 20：CI 与生产仍不一致，`.nvmrc` 只对齐了 CI 与构建镜像，需要再动生产运行时。
 - 2026-11-22 夜间复核：仍阻塞。核对生产 PM2 的 Node 版本必须登录服务器执行 `pm2 describe` / `pm2 env`，本轮环境隔离下无 SSH 权限，未做任何探测；`.nvmrc` 与 CI/构建镜像的对齐结论保持不变。
 - 2026-12-04 夜间复核：仍阻塞且状态未变。核对生产运行时版本必须 SSH 登录服务器，本轮环境隔离下无此权限，未做任何探测。
+- 2026-12-05 夜间复核：仍阻塞且状态未变。核对生产 PM2 的 Node 大版本必须 SSH 登录服务器执行 `pm2 describe` / `pm2 env`，本轮环境隔离下无此权限，未做任何探测。
 
 ## [x] 第八批解耦成果只在 `feature-1`，未上生产 (decouple-round-8-not-released)
 
