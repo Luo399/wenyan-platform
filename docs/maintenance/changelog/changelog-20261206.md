@@ -36,7 +36,7 @@
 | 变更时间 | 2026-12-06 |
 | 影响范围 | `tasks/nightly-tasks.md`、`docs/maintenance/changelog/changelog-20261206.md`（新增） |
 | 测试状态 | 不涉及业务代码；本地静态检查与全量测试结果见第四节 |
-| 上线状态 | 纯文档；`docs/**`、`tasks/**` 不在 `ci-checks.yml` 与两个部署 workflow 的 `paths` 过滤内，推送 `feature-1` 不会触发 CI 或部署 |
+| 上线状态 | 纯文档；`docs/**`、`tasks/**` 不在 `ci-checks.yml` 与两个部署 workflow 的 `paths` 过滤内，推送 `feature-1` 不会触发 `CI Checks` 或部署；`E2E Test` 的 push fallback 无 `paths` 过滤，会对测试环境跑一次 |
 
 ## 三、分支与合并路径
 
@@ -45,6 +45,13 @@
 | `trae/agent-117-nightly-recheck` | 基于 `origin/feature-1`@`7d4ce25`，在独立 worktree `wt-nightly-117` 中提交，仅含台账与本变更记录 |
 | `feature-1`（同步） | 以 `--no-ff` 合并该分支，合并提交信息：`merge: 合并 trae/agent-117-nightly-recheck 到 feature-1` |
 | `main` | 本轮不推送、不合并；上线仍走人工审批 PR |
+
+推送后 Actions 结果：
+
+| 推送目标 | 结果 |
+|---------|------|
+| `trae/agent-117-nightly-recheck`@`9f72668` | 未触发任何 workflow（改动仅 `docs/**`、`tasks/**`，不匹配 `ci-checks.yml` 的 `paths`；E2E 的 push fallback 只监听 `feature-1`） |
+| `feature-1`@`a6034fe` | `E2E Test (Playwright)` run `47659599938`：success（job `e2e-test` completed/success）；`CI Checks` 与 `Deploy * Test` 均未触发（`paths` 过滤），测试前端仍为既有构建 |
 
 推送通道：本机 `github.com:443` 直连被阻断，全部 push / fetch 走
 `git -c url."ssh://git@ssh.github.com:443/".insteadOf="https://github.com/"`；
