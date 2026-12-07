@@ -624,6 +624,7 @@
 - 2026-12-04 夜间二次核查（22:10，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --json statusCheckRollup` 实时复核，18 条开放全部仍指向 `feature-1`，检查状态与上一段一致：全绿 `#299/#298/#291/#288/#282/#279`；有红 `#296/#286/#284/#281/#280/#278/#277/#276`；`#292/#289/#287/#285` 为 7/7 全绿但属 major。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认。
 - 2026-12-05 夜间复核（22:05，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --json statusCheckRollup` 实时复核，开放仍 18 条、全部指向 `feature-1`，与 12-04 相比无新增、无关闭。全绿 10 条：`#299/#298/#291/#288/#282/#279`（patch/minor）与 `#292/#289/#287/#285`（major，7/7 全绿）；有红 8 条：`#296/#286/#284/#281/#280/#278/#277/#276`。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认。
 - 2026-12-06 夜间复核（22:10，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --json statusCheckRollup` 实时复核，开放仍 18 条、全部指向 `feature-1`，数量与检查结论和 12-05 完全一致：全绿 10 条（`#299/#298/#291/#288/#282/#279` 与 `#292/#289/#287/#285`），有红 8 条（`#296/#286/#284/#281/#280/#278/#277/#276`）。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认。
+- 2026-12-07 夜间复核（22:10，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --json statusCheckRollup` 实时复核，开放仍 18 条、全部指向 `feature-1`，数量与检查结论和 12-06 完全一致：全绿 10 条（`#299/#298/#291/#288/#282/#279` 与 `#292/#289/#287/#285`），有红 8 条（`#296/#286/#284/#281/#280/#278/#277/#276`）。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认。
 
 ---
 
@@ -635,6 +636,7 @@
 - 处置：本轮不创建、不合并 `feature-1 → main` 的 PR，不推送 `main`（环境隔离 + 发布需人工审批）。是否发起发布 PR 由人工决定。
 - 2026-12-05 夜间复核（22:06）：`origin/feature-1`=`2893e4f`、`origin/main`=`104b0a9`；`git merge-base --is-ancestor dcf8738 origin/feature-1` 返回 0，对 `origin/main` 返回 1。`git show origin/main:src/composables/useNavigation.ts` 的 `stuckTimer` 内仍是第 253 行 `if (isAlreadyAt(path))`，`feature-1` 同处已修正。`origin/feature-1` 领先 `origin/main` 20 个提交，发布 PR 会一次性带上整批改动，属人工发布决策；本轮仍不创建、不合并 `feature-1 → main` 的 PR。生产首页实测 `<meta name="build-id" content="c5b93a3">`，对应 `origin/main` 的 PR #294 合并提交。
 - 2026-12-06 夜间复核（22:11）：`origin/feature-1`=`7d4ce25`、`origin/main`=`104b0a9`；`git merge-base --is-ancestor dcf8738 origin/main` 仍返回 1。`origin/main` 最新的 `104b0a9` 是 PR #295 的合并提交，只触发 `CI Checks`（`44898847596` success），未触发前端/后端部署，因此线上 `build-id` 仍为 `c5b93a3`（PR #294），与“`104b0a9` 未部署”一致；当前没有开放的 `feature-1 → main` 发布 PR。是否发起发布 PR 仍由人工决定，本轮不创建、不合并。
+- 2026-12-07 夜间复核（22:20）：`origin/feature-1`=`d7bee5d`、`origin/main`=`104b0a9`；`git merge-base --is-ancestor dcf8738 origin/feature-1` 返回 0，对 `origin/main` 返回 1。`origin/feature-1`@`d7bee5d` 的 `E2E Test (Playwright)`（`47659880224`）success；线上首页 `<meta name="build-id" content="c5b93a3">` 未变。当前没有开放的 `feature-1 → main` 发布 PR；`feature-1` 领先 `main` 26 个提交，发布 PR 会一次性带上整批改动，仍由人工决定，本轮不创建、不合并。
 
 ## [x] main 窗口发布：第六批 + 第七批上生产（PR #252 / #253） (main-release-20261029-evening)
 
@@ -672,6 +674,7 @@
 - 2026-12-04 夜间复核：仍阻塞，状态未变。本轮同样不 SSH、不读取/修改真实 `.env`、不碰 GitHub Secrets，无法在不接触生产配置的前提下闭合。
 - 2026-12-05 夜间只读复核（22:07）：`GET https://api.classicalab.cn/api/home/dashboard` 仍为 HTTP 503，响应体 `{"success":false,"error":"DASHBOARD_AUTH_NOT_CONFIGURED","message":"看板访问密码未配置，请联系管理员"}`；`https://test.classicalab.cn/` 返回 200。仍阻塞，需人工往生产 `backend/.env` 追加两把键后 `pm2 restart wenyan-backend --update-env`，或建同名 GitHub Secret；本轮无 SSH、不读取/修改真实 `.env`。
 - 2026-12-06 夜间只读复核（22:12）：`GET https://api.classicalab.cn/api/home/dashboard` 仍为 HTTP 503，响应体 `{"success":false,"error":"DASHBOARD_AUTH_NOT_CONFIGURED","message":"看板访问密码未配置，请联系管理员"}`；`https://test.classicalab.cn/` 返回 200。状态未变，仍阻塞在人工配置生产 `backend/.env` 或同名 GitHub Secret；本轮无 SSH、不碰云端配置。
+- 2026-12-07 夜间只读复核（22:20）：`GET https://api.classicalab.cn/api/home/dashboard` 仍为 HTTP 503，响应体同上；`https://test.classicalab.cn/` 返回 200。状态未变，仍阻塞在人工配置生产 `backend/.env` 或同名 GitHub Secret；本轮无 SSH、不碰云端配置。
 
 ## [x] 第八批：解耦轮，五个 PR 按子功能分别拉分支 (decouple-round-8)
 
@@ -713,6 +716,7 @@
 - 2026-12-04 夜间复核：仍阻塞且状态未变。核对生产运行时版本必须 SSH 登录服务器，本轮环境隔离下无此权限，未做任何探测。
 - 2026-12-05 夜间复核：仍阻塞且状态未变。核对生产 PM2 的 Node 大版本必须 SSH 登录服务器执行 `pm2 describe` / `pm2 env`，本轮环境隔离下无此权限，未做任何探测。
 - 2026-12-06 夜间复核：仍阻塞且状态未变。本轮环境隔离（不 SSH 云服务器）下无法执行 `pm2 describe` / `pm2 env`，也未获授权修改部署 workflow 增加版本探测，未做任何探测。
+- 2026-12-07 夜间复核：仍阻塞且状态未变。本轮环境隔离（不 SSH 云服务器）下无法执行 `pm2 describe` / `pm2 env`，也未获授权修改部署 workflow 增加版本探测，未做任何探测。
 
 ## [x] 第八批解耦成果只在 `feature-1`，未上生产 (decouple-round-8-not-released)
 
