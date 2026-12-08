@@ -113,13 +113,21 @@
   `#296 / #286 / #284 / #281 / #280 / #278 / #277 / #276`。
   当前没有开放的 `feature-1 → main` 发布 PR，也没有非 dependabot 的待合并 PR。
 
+### 5.1 本轮推送与 Actions 结果
+
+- `trae/agent-119-nightly-recheck`@`ac1eea3` 推送后 `gh run list` 为空：该提交只含
+  `docs/**` 与 `tasks/**`，不在 `ci-checks.yml` 的 `paths` 内，`E2E Test` 的 push 触发也限定 `feature-1`，
+  因此没有触发任何 workflow（已查询确认，不存在排队中的运行）。
+- `feature-1` 合并提交 `5289407`（`177abdb..5289407`）推送后，`CI Checks` 与两个测试环境部署
+  同样因 `paths` 过滤未触发；`E2E Test (Playwright)` push fallback 运行 run `48078277627`：**success**。
+
 ## 六、未完成与阻塞项（状态未变）
 
 - **`dependabot-triage`**：patch/minor 全绿候选是否合入、是否把三个 npm 生态收紧为
   `ignore: update-types: ["version-update:semver-major"]`，仍等人工确认；本轮未合并任何 PR、未改 `dependabot.yml`。
 - **`prod-missing-nav-fallback-fix`**：`git branch -r --contains dcf8738` 只有 `feature-1`。
-  `feature-1` 领先 `main` 28 个提交，创建发布 PR 会一次性带上整批改动，属发布决策；
-  本轮不创建、不合并 `feature-1 → main` 的 PR。
+  `feature-1` 在本轮合并前领先 `main` 28 个提交，合并后为 30 个（新增的 2 个均为文档提交），
+  创建发布 PR 会一次性带上整批改动，属发布决策；本轮不创建、不合并 `feature-1 → main` 的 PR。
 - **`prod-missing-optional-keys`**：需人工往生产 `backend/.env` 追加 `DASHBOARD_PASSWORD` / `DEEPSEEK_API_KEY`
   后 `pm2 restart wenyan-backend --update-env`，或建同名 GitHub Secret；本轮无 SSH、不碰云端配置。
 - **`prod-pm2-node-version-unverified`**：需人工登录服务器执行 `pm2 describe wenyan-backend` /
