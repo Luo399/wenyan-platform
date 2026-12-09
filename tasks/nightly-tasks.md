@@ -145,6 +145,7 @@
 - 红线：跳转必须走 `useNavigation`，组件内禁止直接 `router.push`；生产构建禁止 `console.log`。
 - 分支 / commit / CI：`trae/agent-101-nav-latency` @ `e6e1cc6`（`CI Checks` run `36794305111` success）→ `--no-ff` 并入 `feature-1`（合并提交 `a2a2764`）。2026-11-21 复核发现「跳转挂死兜底」判断写反，补 `trae/agent-107-nav-fallback-fix` @ `dcf8738`（run `44913063424` success）→ 合并 `2cb0b23` → `feature-1`（`99eae24`）的 `CI Checks`（run `44913354345`）七 job 全绿、`Deploy Frontend to Test OSS`（run `44913354291`）与 E2E（run `44913427678`）成功。
 - 2026-12-08 夜间复核：按用户指定口径确认 `trae/agent-101-nav-latency` 的 `CI Checks` run `36794305111` 为 success，无需修复重推；`e6e1cc6` 已在 `feature-1` 与 `main`。本地复核 `useNavigation` 的 `goNext/goPrev/goTo` 无 `console.*`，全量前端 1156 例、后端 559 例通过（见 `changelog-20261208.md`）。
+- 2026-12-09 夜间复核：`gh run list` 实查 `trae/agent-101-nav-latency` 最新 `CI Checks`（`36794305111`）与 `trae/agent-107-nav-fallback-fix`（`44913063424`）均为 success；`useNavigation` 第 116–119 行耗时埋点、第 257 行 `if (!isAlreadyAt(path))` 兜底方向均在位。本地 `type-check` 0 错误、`lint:ci` 0/0（327 文件）、前端 75 文件/1156 例、后端 32 suites/559 例全通过（见 `changelog-20261209.md`）。
 
 ### [x] 各浏览器延迟数据统计埋点 (browser-latency-metrics)
 
@@ -627,6 +628,7 @@
 - 2026-12-06 夜间复核（22:10，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --json statusCheckRollup` 实时复核，开放仍 18 条、全部指向 `feature-1`，数量与检查结论和 12-05 完全一致：全绿 10 条（`#299/#298/#291/#288/#282/#279` 与 `#292/#289/#287/#285`），有红 8 条（`#296/#286/#284/#281/#280/#278/#277/#276`）。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认。
 - 2026-12-07 夜间复核（22:10，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --json statusCheckRollup` 实时复核，开放仍 18 条、全部指向 `feature-1`，数量与检查结论和 12-06 完全一致：全绿 10 条（`#299/#298/#291/#288/#282/#279` 与 `#292/#289/#287/#285`），有红 8 条（`#296/#286/#284/#281/#280/#278/#277/#276`）。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认。
 - 2026-12-08 夜间复核（22:15，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --json statusCheckRollup` 实时复核，开放仍 18 条、全部指向 `feature-1`，与 12-07 相比无新增、无关闭。全绿 10 条：`#299/#298/#291/#288/#282/#279`（patch/minor）与 `#292/#289/#287/#285`（major，7/7 全绿）；有红 8 条：`#296/#286/#284/#281/#280/#278/#277/#276`（失败项分别为 `quality-check` / `backend-check`）。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认。
+- 2026-12-09 夜间复核（22:12，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --json statusCheckRollup` 实时复核，开放仍 18 条、全部指向 `feature-1`，与 12-08 相比无新增、无关闭。全绿 10 条：`#299/#298/#291/#288/#282/#279`（patch/minor）与 `#292/#289/#287/#285`（major，7/7 全绿）；有红 8 条：`#296/#286/#284/#281/#280/#278/#277/#276`。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认，本轮不动策略文件。
 
 ---
 
@@ -640,6 +642,7 @@
 - 2026-12-06 夜间复核（22:11）：`origin/feature-1`=`7d4ce25`、`origin/main`=`104b0a9`；`git merge-base --is-ancestor dcf8738 origin/main` 仍返回 1。`origin/main` 最新的 `104b0a9` 是 PR #295 的合并提交，只触发 `CI Checks`（`44898847596` success），未触发前端/后端部署，因此线上 `build-id` 仍为 `c5b93a3`（PR #294），与“`104b0a9` 未部署”一致；当前没有开放的 `feature-1 → main` 发布 PR。是否发起发布 PR 仍由人工决定，本轮不创建、不合并。
 - 2026-12-07 夜间复核（22:20）：`origin/feature-1`=`d7bee5d`、`origin/main`=`104b0a9`；`git merge-base --is-ancestor dcf8738 origin/feature-1` 返回 0，对 `origin/main` 返回 1。`origin/feature-1`@`d7bee5d` 的 `E2E Test (Playwright)`（`47659880224`）success；线上首页 `<meta name="build-id" content="c5b93a3">` 未变。当前没有开放的 `feature-1 → main` 发布 PR；`feature-1` 领先 `main` 26 个提交，发布 PR 会一次性带上整批改动，仍由人工决定，本轮不创建、不合并。
 - 2026-12-08 夜间复核（22:18）：`origin/feature-1`=`177abdb`、`origin/main`=`104b0a9`；`git branch -r --contains dcf8738` 只命中 `origin/feature-1`（未进入 `main`），同批的 `8f5c9d1` 亦只在 `feature-1`。`origin/feature-1` 最新 `E2E Test (Playwright)`（`47838620356`）success；`feature-1` 领先 `main` 28 个提交。当前没有开放的 `feature-1 → main` 发布 PR；发布仍需人工决定，本轮不创建、不合并。
+- 2026-12-09 夜间复核（22:12）：`origin/feature-1`=`b03a14a`、`origin/main`=`104b0a9`；`git merge-base --is-ancestor dcf8738 origin/main` 与 `8f5c9d1` 均返回 1（只在 `feature-1`）。两分支 merge-base 为 `5422aa0`；`feature-1` 领先 32 个、落后 2 个（落后的 `c5b93a3`/`104b0a9` 是 11-21 合入的 PR #294/#295 对当时快照的合并）。`origin/feature-1` 最新 `E2E Test (Playwright)`（`48079157626`）success，本批推送后另见 changelog-20261209。发布仍需人工决定，本轮不创建、不合并 `feature-1 → main`。
 
 ## [x] main 窗口发布：第六批 + 第七批上生产（PR #252 / #253） (main-release-20261029-evening)
 
@@ -679,6 +682,7 @@
 - 2026-12-06 夜间只读复核（22:12）：`GET https://api.classicalab.cn/api/home/dashboard` 仍为 HTTP 503，响应体 `{"success":false,"error":"DASHBOARD_AUTH_NOT_CONFIGURED","message":"看板访问密码未配置，请联系管理员"}`；`https://test.classicalab.cn/` 返回 200。状态未变，仍阻塞在人工配置生产 `backend/.env` 或同名 GitHub Secret；本轮无 SSH、不碰云端配置。
 - 2026-12-07 夜间只读复核（22:20）：`GET https://api.classicalab.cn/api/home/dashboard` 仍为 HTTP 503，响应体同上；`https://test.classicalab.cn/` 返回 200。状态未变，仍阻塞在人工配置生产 `backend/.env` 或同名 GitHub Secret；本轮无 SSH、不碰云端配置。
 - 2026-12-08 夜间只读复核（22:19）：`GET https://api.classicalab.cn/api/home/dashboard` 仍为 HTTP 503（`DASHBOARD_AUTH_NOT_CONFIGURED`）；`https://test.classicalab.cn/` 返回 200。状态未变，仍阻塞在人工配置生产 `backend/.env` 或同名 GitHub Secret；本轮无 SSH、不碰云端配置。
+- 2026-12-09 夜间只读复核（22:12）：`GET https://api.classicalab.cn/api/home/dashboard` 仍为 HTTP 503（`DASHBOARD_AUTH_NOT_CONFIGURED`）；`https://test.classicalab.cn/` 返回 200。状态未变，仍阻塞在人工配置生产 `backend/.env` 或同名 GitHub Secret；本轮无 SSH、不碰云端配置。
 
 ## [x] 第八批：解耦轮，五个 PR 按子功能分别拉分支 (decouple-round-8)
 
@@ -722,6 +726,7 @@
 - 2026-12-06 夜间复核：仍阻塞且状态未变。本轮环境隔离（不 SSH 云服务器）下无法执行 `pm2 describe` / `pm2 env`，也未获授权修改部署 workflow 增加版本探测，未做任何探测。
 - 2026-12-07 夜间复核：仍阻塞且状态未变。本轮环境隔离（不 SSH 云服务器）下无法执行 `pm2 describe` / `pm2 env`，也未获授权修改部署 workflow 增加版本探测，未做任何探测。
 - 2026-12-08 夜间复核：仍阻塞且状态未变。本轮环境隔离（不 SSH 云服务器）下无法执行 `pm2 describe` / `pm2 env`，也未获授权修改部署 workflow 增加版本探测，未做任何探测。
+- 2026-12-09 夜间复核：仍阻塞且状态未变。本轮环境隔离（不 SSH 云服务器）下无法执行 `pm2 describe` / `pm2 env`，也未获授权修改部署 workflow 增加版本探测，未做任何探测。
 
 ## [x] 第八批解耦成果只在 `feature-1`，未上生产 (decouple-round-8-not-released)
 
