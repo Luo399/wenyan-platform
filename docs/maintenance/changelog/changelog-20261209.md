@@ -119,7 +119,12 @@
 
 ### 5.1 本轮推送与 Actions 结果
 
-（推送后回填）
+- `trae/agent-120-nightly-recheck`@`2c8e205` 推送后 `gh run list --branch` 返回空：该提交只含
+  `docs/**` 与 `tasks/**`，不在 `ci-checks.yml` 的 `paths` 内；`E2E Test` 的 push 触发限定 `feature-1`，
+  因此没有触发任何 workflow（已查询确认，不存在排队中的运行）。
+- `feature-1` 合并提交 `3125bce`（`b03a14a..3125bce`）推送后，`CI Checks` 与两个测试环境部署
+  同样因 `paths` 过滤未触发；`E2E Test (Playwright)` push fallback 运行 run `48320939037`
+  （2026-12-09 14:11:57Z 起）：**success**，job `e2e-test` 全部步骤通过。
 
 ## 六、未完成与阻塞项（状态未变）
 
