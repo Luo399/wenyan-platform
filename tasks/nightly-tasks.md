@@ -147,6 +147,7 @@
 - 2026-12-08 夜间复核：按用户指定口径确认 `trae/agent-101-nav-latency` 的 `CI Checks` run `36794305111` 为 success，无需修复重推；`e6e1cc6` 已在 `feature-1` 与 `main`。本地复核 `useNavigation` 的 `goNext/goPrev/goTo` 无 `console.*`，全量前端 1156 例、后端 559 例通过（见 `changelog-20261208.md`）。
 - 2026-12-09 夜间复核：`gh run list` 实查 `trae/agent-101-nav-latency` 最新 `CI Checks`（`36794305111`）与 `trae/agent-107-nav-fallback-fix`（`44913063424`）均为 success；`useNavigation` 第 116–119 行耗时埋点、第 257 行 `if (!isAlreadyAt(path))` 兜底方向均在位。本地 `type-check` 0 错误、`lint:ci` 0/0（327 文件）、前端 75 文件/1156 例、后端 32 suites/559 例全通过（见 `changelog-20261209.md`）。
 - 2026-12-10 夜间复核：七个相关分支（`101/102/103/104/105/107/108`）最新 `CI Checks` 全为 success（`36794305111` / `36802079473` / `36803145403` / `36803332473` / `36803519753` / `44913063424` / `44913928879`）；`useNavigation` 全文件无 `console.*`，第 116 行耗时埋点与第 257 行 `!isAlreadyAt(path)` 兜底方向仍在位；本地复核结果见 `changelog-20261210.md`。
+- 2026-12-11 夜间复核：七个相关分支最新 `CI Checks` 全为 success（`36794305111` / `36802079473` / `36803145403` / `36803332473` / `36803519753` / `44913063424` / `44913928879`）；`useNavigation` 第 42 行阈值 `NAV_LATENCY_WARN_MS = 500`、第 117–119 行超阈值告警、第 257 行 `if (!isAlreadyAt(path))` 兜底方向均在位，全文件无 `console.*`；本地 `type-check` 0 错误、`lint:ci` 0/0（327 文件）、前端 75 文件/1156 例、后端 32 suites/559 例全通过（见 `changelog-20261211.md`）。
 
 ### [x] 各浏览器延迟数据统计埋点 (browser-latency-metrics)
 
@@ -631,6 +632,7 @@
 - 2026-12-08 夜间复核（22:15，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --json statusCheckRollup` 实时复核，开放仍 18 条、全部指向 `feature-1`，与 12-07 相比无新增、无关闭。全绿 10 条：`#299/#298/#291/#288/#282/#279`（patch/minor）与 `#292/#289/#287/#285`（major，7/7 全绿）；有红 8 条：`#296/#286/#284/#281/#280/#278/#277/#276`（失败项分别为 `quality-check` / `backend-check`）。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认。
 - 2026-12-09 夜间复核（22:12，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --json statusCheckRollup` 实时复核，开放仍 18 条、全部指向 `feature-1`，与 12-08 相比无新增、无关闭。全绿 10 条：`#299/#298/#291/#288/#282/#279`（patch/minor）与 `#292/#289/#287/#285`（major，7/7 全绿）；有红 8 条：`#296/#286/#284/#281/#280/#278/#277/#276`。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认，本轮不动策略文件。
 - 2026-12-10 夜间复核（22:10，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --json statusCheckRollup` 实时复核，开放仍 18 条、全部指向 `feature-1`，数量与检查结论和 12-09 完全一致：全绿 10 条（`#299/#298/#291/#288/#282/#279` 与 `#292/#289/#287/#285`），有红 8 条（`#296/#286/#284/#281/#280/#278/#277/#276`，每条的失败面各 1 项）。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认。
+- 2026-12-11 夜间复核（22:05，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --state open --json statusCheckRollup` 实时复核，开放仍 18 条、全部指向 `feature-1`，与 12-10 相比无新增、无关闭。全绿 10 条：`#299/#298/#291/#288/#282/#279`（patch/minor）与 `#292/#289/#287/#285`（major，7/7 全绿）；有红 8 条：`#296/#286/#284/#280/#278/#277/#276` 为 `quality-check` 失败、`#281` 为 `backend-check` 失败。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认，本轮不动策略文件。
 
 ---
 
@@ -646,6 +648,7 @@
 - 2026-12-08 夜间复核（22:18）：`origin/feature-1`=`177abdb`、`origin/main`=`104b0a9`；`git branch -r --contains dcf8738` 只命中 `origin/feature-1`（未进入 `main`），同批的 `8f5c9d1` 亦只在 `feature-1`。`origin/feature-1` 最新 `E2E Test (Playwright)`（`47838620356`）success；`feature-1` 领先 `main` 28 个提交。当前没有开放的 `feature-1 → main` 发布 PR；发布仍需人工决定，本轮不创建、不合并。
 - 2026-12-09 夜间复核（22:12）：`origin/feature-1`=`b03a14a`、`origin/main`=`104b0a9`；`git merge-base --is-ancestor dcf8738 origin/main` 与 `8f5c9d1` 均返回 1（只在 `feature-1`）。两分支 merge-base 为 `5422aa0`；`feature-1` 领先 32 个、落后 2 个（落后的 `c5b93a3`/`104b0a9` 是 11-21 合入的 PR #294/#295 对当时快照的合并）。`origin/feature-1` 最新 `E2E Test (Playwright)`（`48079157626`）success，本批推送后另见 changelog-20261209。发布仍需人工决定，本轮不创建、不合并 `feature-1 → main`。
 - 2026-12-10 夜间复核（22:10）：`origin/feature-1`=`b705cfe`、`origin/main`=`104b0a9`；`git merge-base --is-ancestor dcf8738 origin/main` 与 `8f5c9d1` 均返回 1，`dcf8738 → origin/feature-1` 返回 0。两分支 merge-base 仍为 `5422aa0`，`feature-1` 领先 36 个、落后 2 个提交。`origin/feature-1` 最新 `E2E Test (Playwright)`（`48321650612`）success；生产首页 build-id 仍为 `c5b93a3`。发布仍需人工决定，本轮不创建、不合并 `feature-1 → main`。
+- 2026-12-11 夜间复核（22:06）：`origin/feature-1`=`d13c321`、`origin/main`=`104b0a9`；`git merge-base --is-ancestor dcf8738 origin/main` 与 `8f5c9d1` 均返回 1，二者对 `origin/feature-1` 返回 0。两分支 merge-base 仍为 `5422aa0`，`feature-1` 领先 38 个、落后 2 个提交。`git show origin/main:src/composables/useNavigation.ts` 的 `stuckTimer` 内仍是 `if (isAlreadyAt(path))`（方向未修），`feature-1` 同处已是 `if (!isAlreadyAt(path))`；生产 `https://www.classicalab.cn/` 的 `<meta name="build-id" content="c5b93a3">` 未变。当前没有开放的 `feature-1 → main` 发布 PR；发布仍需人工决定，本轮不创建、不合并。
 
 ## [x] main 窗口发布：第六批 + 第七批上生产（PR #252 / #253） (main-release-20261029-evening)
 
@@ -687,6 +690,7 @@
 - 2026-12-08 夜间只读复核（22:19）：`GET https://api.classicalab.cn/api/home/dashboard` 仍为 HTTP 503（`DASHBOARD_AUTH_NOT_CONFIGURED`）；`https://test.classicalab.cn/` 返回 200。状态未变，仍阻塞在人工配置生产 `backend/.env` 或同名 GitHub Secret；本轮无 SSH、不碰云端配置。
 - 2026-12-09 夜间只读复核（22:12）：`GET https://api.classicalab.cn/api/home/dashboard` 仍为 HTTP 503（`DASHBOARD_AUTH_NOT_CONFIGURED`）；`https://test.classicalab.cn/` 返回 200。状态未变，仍阻塞在人工配置生产 `backend/.env` 或同名 GitHub Secret；本轮无 SSH、不碰云端配置。
 - 2026-12-10 夜间只读复核（22:10）：`GET https://api.classicalab.cn/api/home/dashboard` 仍为 HTTP 503，`curl.exe` 只读到状态码；`https://test.classicalab.cn/` 返回 200。状态未变，仍阻塞在人工配置生产 `backend/.env` 或同名 GitHub Secret；本轮无 SSH、不碰云端配置。
+- 2026-12-11 夜间只读复核（22:05）：`GET https://api.classicalab.cn/api/home/dashboard` 仍为 HTTP 503；`https://test.classicalab.cn/` 返回 200。状态未变，仍阻塞在人工配置生产 `backend/.env` 或同名 GitHub Secret；本轮无 SSH、不碰云端配置。
 
 ## [x] 第八批：解耦轮，五个 PR 按子功能分别拉分支 (decouple-round-8)
 
@@ -732,6 +736,7 @@
 - 2026-12-08 夜间复核：仍阻塞且状态未变。本轮环境隔离（不 SSH 云服务器）下无法执行 `pm2 describe` / `pm2 env`，也未获授权修改部署 workflow 增加版本探测，未做任何探测。
 - 2026-12-09 夜间复核：仍阻塞且状态未变。本轮环境隔离（不 SSH 云服务器）下无法执行 `pm2 describe` / `pm2 env`，也未获授权修改部署 workflow 增加版本探测，未做任何探测。
 - 2026-12-10 夜间复核：仍阻塞且状态未变。本轮环境隔离（不 SSH 云服务器）下无法执行 `pm2 describe` / `pm2 env`，也未获授权修改部署 workflow 增加版本探测，未做任何探测。
+- 2026-12-11 夜间复核：仍阻塞且状态未变。本轮环境隔离（不 SSH 云服务器）下无法执行 `pm2 describe` / `pm2 env`，也未获授权修改部署 workflow 增加版本探测，未做任何探测。
 
 ## [x] 第八批解耦成果只在 `feature-1`，未上生产 (decouple-round-8-not-released)
 
