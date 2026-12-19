@@ -148,6 +148,7 @@
 - 2026-12-09 夜间复核：`gh run list` 实查 `trae/agent-101-nav-latency` 最新 `CI Checks`（`36794305111`）与 `trae/agent-107-nav-fallback-fix`（`44913063424`）均为 success；`useNavigation` 第 116–119 行耗时埋点、第 257 行 `if (!isAlreadyAt(path))` 兜底方向均在位。本地 `type-check` 0 错误、`lint:ci` 0/0（327 文件）、前端 75 文件/1156 例、后端 32 suites/559 例全通过（见 `changelog-20261209.md`）。
 - 2026-12-10 夜间复核：七个相关分支（`101/102/103/104/105/107/108`）最新 `CI Checks` 全为 success（`36794305111` / `36802079473` / `36803145403` / `36803332473` / `36803519753` / `44913063424` / `44913928879`）；`useNavigation` 全文件无 `console.*`，第 116 行耗时埋点与第 257 行 `!isAlreadyAt(path)` 兜底方向仍在位；本地复核结果见 `changelog-20261210.md`。
 - 2026-12-11 夜间复核：七个相关分支最新 `CI Checks` 全为 success（`36794305111` / `36802079473` / `36803145403` / `36803332473` / `36803519753` / `44913063424` / `44913928879`）；`useNavigation` 第 42 行阈值 `NAV_LATENCY_WARN_MS = 500`、第 117–119 行超阈值告警、第 257 行 `if (!isAlreadyAt(path))` 兜底方向均在位，全文件无 `console.*`；本地 `type-check` 0 错误、`lint:ci` 0/0（327 文件）、前端 75 文件/1156 例、后端 32 suites/559 例全通过（见 `changelog-20261211.md`）。
+- 2026-12-19 夜间复核：七个相关分支最新 `CI Checks` 仍全为 success（`36794305111` / `36802079473` / `36803145403` / `36803332473` / `36803519753` / `44913063424` / `44913928879`）；`useNavigation` 全文件无 `console.*`，第 42 行阈值 `NAV_LATENCY_WARN_MS = 500`、第 117–119 行超阈值告警、第 257 行 `if (!isAlreadyAt(path))` 兜底方向均在位；本地 `type-check` 退出码 0、`lint:ci` 0/0（327 文件）、前端 75 文件/1156 例、后端 32 suites/559 例全通过（见 `changelog-20261219.md`）。
 
 ### [x] 各浏览器延迟数据统计埋点 (browser-latency-metrics)
 
@@ -171,6 +172,7 @@
 - 关联文件：`src/views/StudentLoginView.vue`、`src/components/StudentLogin.vue`、`src/components/LoginModal.vue`、`backend/src/controllers/authController.js`、`backend/src/services/authService.js`、`backend/src/middleware/authMiddleware.js`
 - 红线：学生身份必须走 `useStudentStore` / `useAuthStore`，禁止组件内直接读 `localStorage`。
 - 分支 / commit / CI：`trae/agent-102-student-login-fix` @ `d68986c`（`CI Checks` success）→ `--no-ff` 并入 `feature-1`（合并提交 `c108f03`）。2026-11-21 复核：四处根因均已落地，后端定向测试覆盖。
+- 2026-12-19 夜间复核：`trae/agent-102-student-login-fix` 最新 `CI Checks`（`36802079473`）仍为 success，无需修复重推；`src/utils/api.ts` 第 235–255 行 401 语义分流在位，`routes/index.js` 第 174 行仍注册 `getStudentPublicName`，`studentController.js` 第 203–210 行导出含该方法，`database.js` 第 625 行 `NODE_ENV === 'production'` 跳过播种与注释一致。
 
 ### [x] 登录失败统计与复现 (login-failure-diagnostics)
 
@@ -194,6 +196,7 @@
 - 关联文件：`src/views/AdminLoginView.vue`、`backend/src/controllers/adminController.js`、`studentController.js`、`teacherController.js`
 - 红线：管理端接口必须登录态 + 角色校验（admin）；提交答案走 `utils/api.ts` 的 `submitAnswers`。
 - 分支 / commit / CI：`trae/agent-103-admin-accounts` @ `dd3ace8`（`CI Checks` success）→ `--no-ff` 并入 `feature-1`（合并提交 `176dc7d`）。2026-11-21 复核：后端 32 例接口测试在，前端服务层补 12 例契约测试（本批 `tests/services/adminService.spec.ts`）。2026-11-22 补页面级组件测试 `tests/views/AdminConsoleView.spec.ts` 18 例（教师/学生 tab、增删改、重置口令、审批/驳回、加载失败），并把 `tests/**` 纳入 `ci-checks.yml` 的 push 路径，测试变更不再绕过门禁。
+- 2026-12-19 夜间复核：`trae/agent-103-admin-accounts` 最新 `CI Checks`（`36803145403`）仍为 success；`adminController.js` 第 727–745 行 `module.exports` 17 个方法齐备，`routes/index.js` 第 146 行 `DELETE /api/admin/students/:studentId` 在册，前端仍经 `services/adminService.ts` 调用、无裸 fetch。
 
 ### [x] 管理员界面框架与路由 (admin-shell-routing)
 
@@ -224,6 +227,7 @@
 - 关联文件：`src/views/TeacherLoginView.vue`、`backend/src/controllers/teacherController.js`、`src/components/StudentTable.vue`、`StudentFormModal.vue`
 - 红线：必须做**班级范围鉴权**，教师不得跨班级操作学生（越权即安全缺陷）。
 - 分支 / commit / CI：`trae/agent-104-teacher-student-crud` @ `686aef0`（`CI Checks` success）→ `--no-ff` 并入 `feature-1`（合并提交 `a7b7dba`）。2026-11-21 复核：删除链路与 403 越权用例已覆盖。
+- 2026-12-19 夜间复核：`trae/agent-104-teacher-student-crud` 最新 `CI Checks`（`36803332473`）仍为 success；`teacherController.js` 第 490–499 行 `module.exports` 含 `deleteStudent`，`routes/index.js` 第 113 行删除路由与第 120 行完成情况路由均挂 `teacherAuth`。
 
 ### [x] 班级范围后端接口 (teacher-scope-api)
 
@@ -247,6 +251,7 @@
 - 注意：本期**不实现真实统计逻辑**，用占位数据/适配层，接口签名先定好。
 - 分支 / commit / CI：框架 `trae/agent-105-teacher-completion` @ `27dc6c7`（CI success）→ 合并 `c510f9a`；收尾 `trae/agent-108-progress-view-base` @ `8f5c9d1`（run `44913928879` success）→ 合并 `62244ad` → `feature-1` 的 `CI Checks`（run `44914094463`）全绿、`Deploy Frontend to Test OSS`（run `44914094456`）与 E2E（run `44914094482` / `44914207972`）成功。
 - 事实修正：后端 `GET /api/teacher/completion/students` 已返回真实统计字段（`metrics_ready=true`），不再是占位数据；页面在 `metrics_ready=false` 时显示「统计口径尚未接入」。
+- 2026-12-19 夜间复核：`trae/agent-105-teacher-completion`（`36803519753`）与 `trae/agent-108-progress-view-base`（`44913928879`）最新 `CI Checks` 仍为 success；`TeacherCompletionView.vue`、`teacherCompletionService.ts`、`completionAdapter.ts` 与两份 spec 均在位，路由 `/teacher-completion` 见 `src/router/index.ts` 第 130–136 行；`8f5c9d1` 仍只在 `feature-1`，未进入 `main`。
 
 ### [x] 进度页面框架与路由 (progress-view-shell)
 
@@ -633,6 +638,7 @@
 - 2026-12-09 夜间复核（22:12，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --json statusCheckRollup` 实时复核，开放仍 18 条、全部指向 `feature-1`，与 12-08 相比无新增、无关闭。全绿 10 条：`#299/#298/#291/#288/#282/#279`（patch/minor）与 `#292/#289/#287/#285`（major，7/7 全绿）；有红 8 条：`#296/#286/#284/#281/#280/#278/#277/#276`。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认，本轮不动策略文件。
 - 2026-12-10 夜间复核（22:10，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --json statusCheckRollup` 实时复核，开放仍 18 条、全部指向 `feature-1`，数量与检查结论和 12-09 完全一致：全绿 10 条（`#299/#298/#291/#288/#282/#279` 与 `#292/#289/#287/#285`），有红 8 条（`#296/#286/#284/#281/#280/#278/#277/#276`，每条的失败面各 1 项）。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认。
 - 2026-12-11 夜间复核（22:05，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --state open --json statusCheckRollup` 实时复核，开放仍 18 条、全部指向 `feature-1`，与 12-10 相比无新增、无关闭。全绿 10 条：`#299/#298/#291/#288/#282/#279`（patch/minor）与 `#292/#289/#287/#285`（major，7/7 全绿）；有红 8 条：`#296/#286/#284/#280/#278/#277/#276` 为 `quality-check` 失败、`#281` 为 `backend-check` 失败。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认，本轮不动策略文件。
+- 2026-12-19 夜间复核（22:30，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --state open` 实时复核，开放仍 18 条、全部指向 `feature-1`，与 12-11 相比无新增、无关闭。全绿 10 条（每条 7/7）：`#299/#298/#291/#288/#282/#279`（patch/minor）与 `#292/#289/#287/#285`（major）；有红 8 条（各 1 项失败、其余 6 项通过）：`#296/#286/#284/#280/#278/#277/#276` 为 `quality-check` 失败、`#281` 为 `backend-check` 失败。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认，本轮不动策略文件。
 
 ---
 
@@ -649,6 +655,7 @@
 - 2026-12-09 夜间复核（22:12）：`origin/feature-1`=`b03a14a`、`origin/main`=`104b0a9`；`git merge-base --is-ancestor dcf8738 origin/main` 与 `8f5c9d1` 均返回 1（只在 `feature-1`）。两分支 merge-base 为 `5422aa0`；`feature-1` 领先 32 个、落后 2 个（落后的 `c5b93a3`/`104b0a9` 是 11-21 合入的 PR #294/#295 对当时快照的合并）。`origin/feature-1` 最新 `E2E Test (Playwright)`（`48079157626`）success，本批推送后另见 changelog-20261209。发布仍需人工决定，本轮不创建、不合并 `feature-1 → main`。
 - 2026-12-10 夜间复核（22:10）：`origin/feature-1`=`b705cfe`、`origin/main`=`104b0a9`；`git merge-base --is-ancestor dcf8738 origin/main` 与 `8f5c9d1` 均返回 1，`dcf8738 → origin/feature-1` 返回 0。两分支 merge-base 仍为 `5422aa0`，`feature-1` 领先 36 个、落后 2 个提交。`origin/feature-1` 最新 `E2E Test (Playwright)`（`48321650612`）success；生产首页 build-id 仍为 `c5b93a3`。发布仍需人工决定，本轮不创建、不合并 `feature-1 → main`。
 - 2026-12-11 夜间复核（22:06）：`origin/feature-1`=`d13c321`、`origin/main`=`104b0a9`；`git merge-base --is-ancestor dcf8738 origin/main` 与 `8f5c9d1` 均返回 1，二者对 `origin/feature-1` 返回 0。两分支 merge-base 仍为 `5422aa0`，`feature-1` 领先 38 个、落后 2 个提交。`git show origin/main:src/composables/useNavigation.ts` 的 `stuckTimer` 内仍是 `if (isAlreadyAt(path))`（方向未修），`feature-1` 同处已是 `if (!isAlreadyAt(path))`；生产 `https://www.classicalab.cn/` 的 `<meta name="build-id" content="c5b93a3">` 未变。当前没有开放的 `feature-1 → main` 发布 PR；发布仍需人工决定，本轮不创建、不合并。
+- 2026-12-19 夜间复核（22:25）：`origin/feature-1`=`70cae1a`、`origin/main`=`104b0a9`（12-12 至 12-18 无新提交）。`git merge-base --is-ancestor dcf8738 origin/main` 与 `8f5c9d1` 均返回 1，二者对 `origin/feature-1` 返回 0。`origin/main` 的 `useNavigation.ts` 三处输出仍为 `if (isAlreadyAt(path))`，兜底方向未修；`feature-1` 第 257 行为 `if (!isAlreadyAt(path))`。生产首页 `build-id` 仍为 `c5b93a3`。当前没有开放的 `feature-1 → main` 发布 PR；发布仍需人工决定，本轮不创建、不合并。
 
 ## [x] main 窗口发布：第六批 + 第七批上生产（PR #252 / #253） (main-release-20261029-evening)
 
@@ -691,6 +698,7 @@
 - 2026-12-09 夜间只读复核（22:12）：`GET https://api.classicalab.cn/api/home/dashboard` 仍为 HTTP 503（`DASHBOARD_AUTH_NOT_CONFIGURED`）；`https://test.classicalab.cn/` 返回 200。状态未变，仍阻塞在人工配置生产 `backend/.env` 或同名 GitHub Secret；本轮无 SSH、不碰云端配置。
 - 2026-12-10 夜间只读复核（22:10）：`GET https://api.classicalab.cn/api/home/dashboard` 仍为 HTTP 503，`curl.exe` 只读到状态码；`https://test.classicalab.cn/` 返回 200。状态未变，仍阻塞在人工配置生产 `backend/.env` 或同名 GitHub Secret；本轮无 SSH、不碰云端配置。
 - 2026-12-11 夜间只读复核（22:05）：`GET https://api.classicalab.cn/api/home/dashboard` 仍为 HTTP 503；`https://test.classicalab.cn/` 返回 200。状态未变，仍阻塞在人工配置生产 `backend/.env` 或同名 GitHub Secret；本轮无 SSH、不碰云端配置。
+- 2026-12-19 夜间只读复核（22:25）：`GET https://api.classicalab.cn/api/home/dashboard` 仍为 HTTP 503，响应体 `{"success":false,"error":"DASHBOARD_AUTH_NOT_CONFIGURED","message":"看板访问密码未配置，请联系管理员"}`；`https://test.classicalab.cn/` 返回 200。状态未变，仍阻塞在人工配置生产 `backend/.env` 或同名 GitHub Secret；本轮无 SSH、不碰云端配置。
 
 ## [x] 第八批：解耦轮，五个 PR 按子功能分别拉分支 (decouple-round-8)
 
@@ -737,6 +745,8 @@
 - 2026-12-09 夜间复核：仍阻塞且状态未变。本轮环境隔离（不 SSH 云服务器）下无法执行 `pm2 describe` / `pm2 env`，也未获授权修改部署 workflow 增加版本探测，未做任何探测。
 - 2026-12-10 夜间复核：仍阻塞且状态未变。本轮环境隔离（不 SSH 云服务器）下无法执行 `pm2 describe` / `pm2 env`，也未获授权修改部署 workflow 增加版本探测，未做任何探测。
 - 2026-12-11 夜间复核：仍阻塞且状态未变。本轮环境隔离（不 SSH 云服务器）下无法执行 `pm2 describe` / `pm2 env`，也未获授权修改部署 workflow 增加版本探测，未做任何探测。
+
+- 2026-12-19 夜间复核：仍阻塞且状态未变。本轮环境隔离（不 SSH 云服务器）下无法执行 `pm2 describe` / `pm2 env`，也未获授权修改部署 workflow 增加版本探测，未做任何探测。
 
 ## [x] 第八批解耦成果只在 `feature-1`，未上生产 (decouple-round-8-not-released)
 
