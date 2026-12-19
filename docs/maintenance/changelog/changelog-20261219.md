@@ -169,7 +169,23 @@
   `pm2 env <id>`，或授权在部署 workflow 增加只读版本探测；本轮未做任何探测。
 - **`environment: production` 的 Required reviewers 未配置**：属 GitHub 设置侧，本轮未改动。
 
-## 七、复现命令
+## 七、推送与 Actions 结果（2026-12-19 22:05–22:12）
+
+| 分支 | 提交 | 推送结果 | 触发 workflow | 结论 |
+|-----|------|---------|--------------|------|
+| `trae/agent-124-nightly-recheck` | `e5a675a` | 新建远端分支成功 | 无 | `gh run list --branch` 返回 0 条：`ci-checks.yml` 的 push `paths` 不含 `docs/**`、`tasks/**`，本轮只改这两处，故未触发 |
+| `feature-1` | 合并提交 `b852593` | `70cae1a..b852593` | `E2E Test (Playwright)` `50497069790` | success（22:11 +0800 完成） |
+
+- `feature-1` 本轮未触发 `CI Checks` 与两个部署 workflow：`ci-checks.yml` 的 `paths` 只含
+  `src/** / tests/** / backend/** / figma-plugin/** / playwright/**` 等，`deploy-frontend-test.yml`
+  只含 `src/** / public/** / package.json / vite.config.ts / .env.production`，
+  `deploy-backend-test.yml` 只含 `backend/** / figma-plugin/** / Dockerfile` 等，均不含 `docs/**`、`tasks/**`。
+- `E2E Test (Playwright)` 的 `push: branches: [feature-1]` fallback 无 `paths` 过滤，
+  因此按预期对测试环境跑了一次并 success。
+- 推送通道：`git -c url."ssh://git@ssh.github.com:443/".insteadOf="https://github.com/" push origin <分支>`，
+  两次 push 均退出码 0，未走默认 https。
+
+## 八、复现命令
 
 ```powershell
 # 前端静态检查与全量单测
