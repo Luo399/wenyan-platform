@@ -172,6 +172,20 @@ playwright/**` 等）时触发，`ae83393` 为纯文档提交，因此该提交�
 `git -c url."ssh://git@ssh.github.com:443/".insteadOf="https://github.com/"`；
 远端查询与 CI 轮询走 `gh`（本轮 `api.github.com` 多次 TLS handshake timeout，采用重试等待后取到结果）。
 
+### 7.1 推送与 Actions 结果（2026-12-25 22:25–22:55）
+
+| 分支 | 提交 | 推送结果 | 触发 workflow | 结论 |
+|-----|------|---------|--------------|------|
+| `trae/agent-125-nightly-recheck` | `7ff1d6b` | 首次 `Connection reset by 20.205.243.160 port 443` 失败，加 `ServerAliveInterval` 重试后新建远端分支成功 | 无 | `gh run list --branch` 返回 0 条：`ci-checks.yml` 的 push `paths` 不含 `docs/**`、`tasks/**`，本轮只改这两处 |
+| `feature-1` | 合并提交 `ad598c2` | `ae83393..ad598c2` | `E2E Test (Playwright)` `51799191551` | success |
+
+- `feature-1` 本轮未触发 `CI Checks` 与两个部署 workflow：`ci-checks.yml` 的 `paths` 只含
+  `src/** / tests/** / backend/** / figma-plugin/** / playwright/**` 等，
+  `deploy-frontend-test.yml`、`deploy-backend-test.yml` 同样带 `paths` 过滤，均不含 `docs/**`、`tasks/**`。
+- `E2E Test (Playwright)` 的 `push: branches: [feature-1]` fallback 无 `paths` 过滤，
+  因此按预期对测试环境跑了一次并 success。
+
+
 ## 八、复现命令
 
 ```powershell
