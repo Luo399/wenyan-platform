@@ -163,10 +163,19 @@ fallback 无 `paths` 过滤，仍会对测试环境跑一次。
 `git -c url."ssh://git@ssh.github.com:443/".insteadOf="https://github.com/"`；
 远端查询与 CI 轮询走 `gh`。
 
-### 7.1 推送与 Actions 结果
+### 7.1 推送与 Actions 结果（2026-12-26 22:30–22:50）
 
-见本文件「八、复现命令」中的轮询命令；实际结论在推送后按 `gh run list --branch <分支>` 逐条记录于
-`tasks/nightly-tasks.md` 的 2026-12-26 复核行。
+| 分支 | 提交 | 推送结果 | 触发 workflow | 结论 |
+|-----|------|---------|--------------|------|
+| `trae/agent-126-nightly-recheck` | `9730d33` | 首次 `Connection reset by 20.205.243.160 port 443` 失败，间隔 15s 重试后新建远端分支成功 | 无 | `gh run list --branch trae/agent-126-nightly-recheck` 返回空数组（0 条）：`ci-checks.yml` 的 push `paths` 为 `src/** / tests/** / backend/** / figma-plugin/** / playwright/** / package.json / eslint.config.ts / .oxlintrc.json / vitest.config.ts / vite.config.ts`，不含 `docs/**`、`tasks/**`，本轮只改这两处 |
+| `feature-1` | 合并提交 `8b0b016` | `71575aa..8b0b016`（首次推送同样被 reset，间隔 20s 重试成功） | `E2E Test (Playwright)` `51960061878` | completed / **success** |
+
+- `feature-1` 本轮未触发 `CI Checks` 与两个部署 workflow：`deploy-frontend-test.yml`、`deploy-backend-test.yml`
+  同样带 `paths` 过滤，均不含 `docs/**`、`tasks/**`；因此本次推送不会改动测试环境产物。
+- `E2E Test (Playwright)` 的 `push: branches: [feature-1]` fallback 无 `paths` 过滤，
+  按预期对测试环境跑了一次并 success；推送后轮询到 `PENDING=0` 才结束本轮。
+- `git fetch origin feature-1 main` 本轮连续 4 次被 `Connection reset`，改用推送前本地已知的
+  `origin/feature-1`=`71575aa` 作为基线合并；推送返回 `71575aa..8b0b016` 说明远端在此期间无新提交。
 
 ## 八、复现命令
 
