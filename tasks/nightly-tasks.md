@@ -640,6 +640,7 @@
 - 2026-12-11 夜间复核（22:05，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --state open --json statusCheckRollup` 实时复核，开放仍 18 条、全部指向 `feature-1`，与 12-10 相比无新增、无关闭。全绿 10 条：`#299/#298/#291/#288/#282/#279`（patch/minor）与 `#292/#289/#287/#285`（major，7/7 全绿）；有红 8 条：`#296/#286/#284/#280/#278/#277/#276` 为 `quality-check` 失败、`#281` 为 `backend-check` 失败。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认，本轮不动策略文件。
 - 2026-12-19 夜间复核（22:30，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --state open` 实时复核，开放仍 18 条、全部指向 `feature-1`，与 12-11 相比无新增、无关闭。全绿 10 条（每条 7/7）：`#299/#298/#291/#288/#282/#279`（patch/minor）与 `#292/#289/#287/#285`（major）；有红 8 条（各 1 项失败、其余 6 项通过）：`#296/#286/#284/#280/#278/#277/#276` 为 `quality-check` 失败、`#281` 为 `backend-check` 失败。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认，本轮不动策略文件。
 - 2026-12-25 夜间复核（22:20，未合并任何一条、未改 `dependabot.yml`）：`gh pr list --state open` 实时复核，开放 19 条（比 12-19 新增 `#300` figma-plugin typescript 7.0.2→7.1.2），全部指向 `feature-1`。全绿 11 条（每条 7/7）：`#300/#299/#298/#292/#291/#289/#288/#287/#285/#282/#279`；有红 8 条（各 1 项失败）：`#296/#286/#284/#280/#278/#277/#276` 为 `quality-check` 失败、`#281` 为 `backend-check` 失败。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认，本轮不动策略文件。
+- 2026-12-26 夜间复核（22:20，未合并任何一条、未改 `dependabot.yml`）：`gh pr list -R Luo399/wenyan-platform --state open --json number,headRefName,statusCheckRollup` 实时复核（本轮 `api.github.com` 多次 `TLS handshake timeout`，间隔 25s 重试后取到），开放仍 **19** 条、全部指向 `feature-1`，与 12-25 相比无新增、无关闭。全绿 11 条（每条 7/7）：`#300/#299/#298/#292/#291/#289/#288/#287/#285/#282/#279`；有红 8 条（各 1 项失败、其余 6 项通过）：`#296/#286/#284/#280/#278/#277/#276` 为 `quality-check` 失败、`#281` 为 `backend-check` 失败。除 dependabot 外无其它待合并 PR，当前没有 `feature-1 → main` 的发布 PR。是否合并 patch/minor 候选、是否收紧 `ignore: major` 仍等人工确认，本轮不动策略文件。
 
 ---
 
@@ -659,6 +660,8 @@
 - 2026-12-19 夜间复核（22:25）：`origin/feature-1`=`70cae1a`、`origin/main`=`104b0a9`（12-12 至 12-18 无新提交）。`git merge-base --is-ancestor dcf8738 origin/main` 与 `8f5c9d1` 均返回 1，二者对 `origin/feature-1` 返回 0。`origin/main` 的 `useNavigation.ts` 三处输出仍为 `if (isAlreadyAt(path))`，兜底方向未修；`feature-1` 第 257 行为 `if (!isAlreadyAt(path))`。生产首页 `build-id` 仍为 `c5b93a3`。当前没有开放的 `feature-1 → main` 发布 PR；发布仍需人工决定，本轮不创建、不合并。
 
 - 2026-12-25 夜间复核（22:25）：`origin/feature-1`=`ae83393`、`origin/main`=`104b0a9`（12-20 至 12-24 无新提交），两分支 merge-base 为 `5422aa0`，`feature-1` 领先 43、落后 2。`git merge-base --is-ancestor dcf8738 origin/main` 与 `8f5c9d1` 均返回 1，二者对 `origin/feature-1` 返回 0；`origin/main` 的 `useNavigation.ts` 四处判定（第 230/253/342/363 行）仍为 `if (isAlreadyAt(path))`，`feature-1` 第 257 行已为 `if (!isAlreadyAt(path))`。生产首页 `build-id` 仍为 `c5b93a3`；当前没有开放的 `feature-1 → main` 发布 PR，发布仍需人工决定，本轮不创建、不合并。
+
+- 2026-12-26 夜间复核（22:20）：`feature-1`=`71575aa`（2026-12-25 22:28 补记文档）、`origin/main`=`104b0a9`（12-26 当天远端无新提交），两分支 merge-base 仍为 `5422aa0`，`feature-1` 领先 46、落后 2（`git rev-list --left-right --count origin/main...origin/feature-1` → `2  46`）。`git merge-base --is-ancestor dcf8738 origin/main` 与 `8f5c9d1` 均返回 1，二者对 `feature-1` 均返回 0；`feature-1` 的 `src/composables/useNavigation.ts` 第 257 行为 `if (!isAlreadyAt(path))`（第 254 行留方向说明注释），其余 4 处 `isAlreadyAt(path)`（定义 205、判定 230/346/367）为正常形态。生产首页 `build-id` 仍为 `c5b93a3`；当前没有开放的 `feature-1 → main` 发布 PR，发布仍需人工决定，本轮不创建、不合并。
 
 ## [x] main 窗口发布：第六批 + 第七批上生产（PR #252 / #253） (main-release-20261029-evening)
 
@@ -704,6 +707,8 @@
 - 2026-12-19 夜间只读复核（22:25）：`GET https://api.classicalab.cn/api/home/dashboard` 仍为 HTTP 503，响应体 `{"success":false,"error":"DASHBOARD_AUTH_NOT_CONFIGURED","message":"看板访问密码未配置，请联系管理员"}`；`https://test.classicalab.cn/` 返回 200。状态未变，仍阻塞在人工配置生产 `backend/.env` 或同名 GitHub Secret；本轮无 SSH、不碰云端配置。
 
 - 2026-12-25 夜间只读复核（22:15）：`GET https://api.classicalab.cn/api/home/dashboard` 仍为 HTTP 503；`https://test.classicalab.cn/` 返回 200；生产首页 `build-id` 仍为 `c5b93a3`。状态未变，仍阻塞在人工配置生产 `backend/.env` 或同名 GitHub Secret；本轮无 SSH、不碰云端配置。
+
+- 2026-12-26 夜间只读复核（22:15）：`curl.exe -sS -m 30 -o NUL -w "%{http_code}" https://api.classicalab.cn/api/home/dashboard` → HTTP **503**；`https://test.classicalab.cn/` → 200；生产首页 `build-id` 仍为 `c5b93a3`。状态未变，仍阻塞在人工配置生产 `backend/.env` 或同名 GitHub Secret；本轮无 SSH、不碰云端配置。
 
 ## [x] 第八批：解耦轮，五个 PR 按子功能分别拉分支 (decouple-round-8)
 
@@ -754,6 +759,8 @@
 - 2026-12-19 夜间复核：仍阻塞且状态未变。本轮环境隔离（不 SSH 云服务器）下无法执行 `pm2 describe` / `pm2 env`，也未获授权修改部署 workflow 增加版本探测，未做任何探测。
 
 - 2026-12-25 夜间复核：仍阻塞且状态未变。核对生产 PM2 的 Node 大版本必须 SSH 登录服务器执行 `pm2 describe` / `pm2 env`，本轮环境隔离下无此权限，未做任何探测。
+
+- 2026-12-26 夜间复核：仍阻塞且状态未变。本轮环境隔离（不 SSH 云服务器）下无法执行 `pm2 describe wenyan-backend` / `pm2 env <id>`，也未获授权修改部署 workflow 增加只读版本探测，未做任何探测；本地工具链为 Node `v24.15.0`、npm `11.12.1`，与生产运行时是否一致仍待人工核对。
 
 ## [x] 第八批解耦成果只在 `feature-1`，未上生产 (decouple-round-8-not-released)
 
